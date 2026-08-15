@@ -13,12 +13,9 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    # --- LANGKAH PENTING BARU ---
-    # Langkah ini akan menginstal emulasi QEMU
-    # agar host x86_64 bisa menjalankan container arm64.
+    # Langkah emulasi QEMU yang wajib ada
     - name: Set up QEMU for emulation
       uses: docker/setup-qemu-action@v3
-    # ----------------------------
 
     - name: Set up JDK 17
       uses: actions/setup-java@v3
@@ -34,6 +31,15 @@ jobs:
 
     - name: Build Alpine Base RootFS & QCOW2 Image
       run: bash scripts/build_qcow2.sh
+
+    - name: Build the Android APK (Debug)
+      run: bash scripts/build_apk.sh debug
+
+    - name: Upload APK Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: Linxr-Debug
+        path: build/linxr-debug.apk
 
     - name: Build the Android APK (Debug)
       run: bash scripts/build_apk.sh debug
